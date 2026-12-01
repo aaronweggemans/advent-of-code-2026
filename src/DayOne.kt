@@ -7,15 +7,25 @@ import io.ktor.http.*
 class DayOne {
     val adventOfCodeUrl: String = "https://adventofcode.com/2026/day/1/input"
 
+    enum class Part { PART_ONE, PART_TWO }
+
     /**
      * Performs a request to the Advent of Code website to get the input list, finds the most common values and multiplies them together.
      * Then gets the amount of most common wanted common values specified in the parameter.
      * Then calculates the multiplication of those values and returns the result.
      */
-    suspend fun getAnswer(amount: Int): Int {
+    suspend fun getAnswer(amount: Int, part: Part): Int {
         val list = loadList().trim().lines().map { it.trim().toInt() }
-        val mostCommonValues = findTheMostCommonValues(amount, list)
-        return multipleValues(mostCommonValues)
+
+        return multipleValues( when (part) {
+            Part.PART_ONE -> {
+                findTheMostCommonValues(amount, list)
+            }
+
+            Part.PART_TWO -> {
+                findTheLeastCommonValues(amount, list)
+            }
+        })
     }
 
     /**
@@ -23,6 +33,34 @@ class DayOne {
      */
     private fun findTheMostCommonValues(amount: Int, list: List<Int>): ArrayList<Int> {
         val countList = ArrayList<Int>()
+        val frequencyCounter = createFrequencyCounter(list)
+
+        repeat (amount) {
+            val currentBiggestNumber = frequencyCounter.maxBy { it.value }.key
+            countList.add(currentBiggestNumber.toInt())
+            frequencyCounter.remove(currentBiggestNumber)
+        }
+
+        return countList
+    }
+
+    /**
+     * This function will return the least common values from the input list and multiply them together.
+     */
+    private fun findTheLeastCommonValues(amount: Int, list: List<Int>): ArrayList<Int> {
+        val countList = ArrayList<Int>()
+        val frequencyCounter = createFrequencyCounter(list)
+
+        repeat (amount) {
+            val currentBiggestNumber = frequencyCounter.minBy { it.value }.key
+            countList.add(currentBiggestNumber.toInt())
+            frequencyCounter.remove(currentBiggestNumber)
+        }
+
+        return countList
+    }
+
+    private fun createFrequencyCounter(list: List<Int>): MutableMap<String, Int> {
         val frequencyCounter = mutableMapOf<String, Int>()
 
         for (item in list) {
@@ -33,13 +71,7 @@ class DayOne {
             }
         }
 
-        repeat (amount) {
-            val currentBiggestNumber = frequencyCounter.maxBy { it.value }.key
-            countList.add(currentBiggestNumber.toInt())
-            frequencyCounter.remove(currentBiggestNumber)
-        }
-
-        return countList
+        return frequencyCounter
     }
 
     /**
