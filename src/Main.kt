@@ -1,11 +1,10 @@
-fun main() {
+suspend fun main() {
     val name = "Advent of code - 2026"
 
     println("Hello, $name!")
 
-    val test = DayOne().getTheMostCommonValues(3)
-    val dayOneAnswer = DayOne().multipleValues(test)
+    val calculateValues = DayOne().getAnswer(3)
 
-    println("The calculation of the most common values is: $dayOneAnswer");
+    println("Your answer is: $calculateValues")
 }
 
