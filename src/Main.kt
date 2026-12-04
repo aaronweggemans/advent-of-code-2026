@@ -3,7 +3,7 @@ suspend fun main() {
 
     println("Hello, $name!")
 
-    val calculateValues = DayOne().getAnswer(3, DayOne.Part.PART_TWO)
+    val calculateValues = DayTwo().getAnswer()
 
     println("Your answer is: $calculateValues")
 }

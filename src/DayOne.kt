@@ -81,7 +81,7 @@ class DayOne {
         var result = 1
 
         for (i in list) {
-            result = result * i
+            result *= i
         }
 
         return result
