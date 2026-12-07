@@ -10,8 +10,38 @@ class DayTwo {
 
     suspend fun getAnswer(): Int {
         val instructions = loadList().trim()
+        val rearrangedInstructions = rearrangeInstructions(instructions)
+        return calculate(rearrangeInstructions(rearrangedInstructions))
+    }
 
-        return calculate(instructions)
+    fun rearrangeInstructions(instructions: String): String {
+        var currentIndex = "r"
+        var instructions = instructions // Make it possible to change the instructions string
+        var rearrangedInstructions = ""
+
+        while (instructions.isNotEmpty()) {
+            if (instructions.contains(currentIndex)) {
+                rearrangedInstructions += currentIndex
+                instructions = instructions.replaceFirst(currentIndex, "")
+            } else {
+                // Lelijk maar het werkt! Ga maar later mooier maken
+                if (currentIndex == "r") {
+                    currentIndex = "v"
+                } else if (currentIndex == "v") {
+                    currentIndex = "b"
+                } else if (currentIndex == "b") {
+                    currentIndex = "g"
+                } else if (currentIndex == "g") {
+                    currentIndex = "y"
+                } else if (currentIndex == "y") {
+                    currentIndex = "o"
+                } else if (currentIndex == "o") {
+                    currentIndex = "r"
+                }
+            }
+        }
+
+        return rearrangedInstructions
     }
 
     /**
