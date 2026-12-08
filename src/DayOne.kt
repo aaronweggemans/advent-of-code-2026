@@ -1,12 +1,6 @@
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
+import core.ReceiveList
 
 class DayOne {
-    val adventOfCodeUrl: String = "https://adventofcode.com/2026/day/1/input"
-
     enum class Part { PART_ONE, PART_TWO }
 
     /**
@@ -15,7 +9,7 @@ class DayOne {
      * Then calculates the multiplication of those values and returns the result.
      */
     suspend fun getAnswer(amount: Int, part: Part): Int {
-        val list = loadList().trim().lines().map { it.trim().toInt() }
+        val list = ReceiveList().receiveList("1").trim().lines().map { it.trim().toInt() }
 
         return multipleValues( when (part) {
             Part.PART_ONE -> {
@@ -64,11 +58,8 @@ class DayOne {
         val frequencyCounter = mutableMapOf<String, Int>()
 
         for (item in list) {
-            if (frequencyCounter[item.toString()] != null) {
-                frequencyCounter[item.toString()] = frequencyCounter[item.toString()]!! + 1
-            } else {
-                frequencyCounter[item.toString()] = 1
-            }
+            val key = item.toString()
+            frequencyCounter[key] = (frequencyCounter[key] ?: 0) + 1
         }
 
         return frequencyCounter
@@ -85,21 +76,5 @@ class DayOne {
         }
 
         return result
-    }
-
-    /**
-     * This function will load the input list from the Advent of Code website using the session cookie.
-     */
-    private suspend fun loadList(): String {
-        val session = System.getenv("AOC_SESSION") ?: error("AOC_SESSION is niet ingesteld")
-
-        val client = HttpClient(CIO)
-        val response = client.get(adventOfCodeUrl) {
-            header(HttpHeaders.Cookie, "session=$session")
-        }
-
-        println("Performing request to $adventOfCodeUrl")
-
-        return response.bodyAsText()
     }
 }

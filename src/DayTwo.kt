@@ -1,15 +1,8 @@
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.HttpHeaders
+import core.ReceiveList
 
 class DayTwo {
-    val adventOfCodeUrl: String = "https://adventofcode.com/2026/day/2/input"
-
     suspend fun getAnswer(): Int {
-        val instructions = loadList().trim()
+        val instructions = ReceiveList().receiveList("2").trim()
         val rearrangedInstructions = rearrangeInstructions(instructions)
         return calculate(rearrangeInstructions(rearrangedInstructions))
     }
@@ -25,18 +18,14 @@ class DayTwo {
                 instructions = instructions.replaceFirst(currentIndex, "")
             } else {
                 // Lelijk maar het werkt! Ga maar later mooier maken
-                if (currentIndex == "r") {
-                    currentIndex = "v"
-                } else if (currentIndex == "v") {
-                    currentIndex = "b"
-                } else if (currentIndex == "b") {
-                    currentIndex = "g"
-                } else if (currentIndex == "g") {
-                    currentIndex = "y"
-                } else if (currentIndex == "y") {
-                    currentIndex = "o"
-                } else if (currentIndex == "o") {
-                    currentIndex = "r"
+                currentIndex = when (currentIndex) {
+                    "r" -> "v"
+                    "v" -> "b"
+                    "b" -> "g"
+                    "g" -> "y"
+                    "y" -> "o"
+                    "o" -> "r"
+                    else -> currentIndex
                 }
             }
         }
@@ -55,7 +44,7 @@ class DayTwo {
      * 4. Werk de huidige positie bij naar de doelpositie en herhaal dit voor de volgende instructie.
      */
     private fun calculate(instructions: String): Int {
-        val positions = mutableMapOf("r" to 0, "o" to 1, "y" to 2, "g" to 3, "b" to 4, "v" to 5)
+        val positions = mapOf("r" to 0, "o" to 1, "y" to 2, "g" to 3, "b" to 4, "v" to 5)
 
         val lengthOfMap = 6
 
@@ -84,21 +73,5 @@ class DayTwo {
         }
 
         return answer
-    }
-
-    /**
-     * This function will load the input list from the Advent of Code website using the session cookie.
-     */
-    private suspend fun loadList(): String {
-        val session = System.getenv("AOC_SESSION") ?: error("AOC_SESSION is niet ingesteld")
-
-        val client = HttpClient(CIO)
-        val response = client.get(adventOfCodeUrl) {
-            header(HttpHeaders.Cookie, "session=$session")
-        }
-
-        println("Performing request to $adventOfCodeUrl")
-
-        return response.bodyAsText()
     }
 }
